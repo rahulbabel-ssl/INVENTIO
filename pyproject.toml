@@ -11,6 +11,8 @@ dependencies = [
     "google-genai",
     "pydantic-settings",
     "pint>=0.26",
+    "numpy>=2.0",
+    "matplotlib>=3.8",
 ]
 
 [tool.setuptools.packages.find]

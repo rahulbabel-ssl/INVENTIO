@@ -14,6 +14,7 @@ from inventio.validation import (
     validate_equation,
 )
 from inventio.simulation import simulate_projectile
+from inventio.visualization import plot_projectile_trajectory
 
 
 def main() -> None:
@@ -76,6 +77,12 @@ def main() -> None:
         help="Simulation time step in seconds",
     )
 
+    parser.add_argument(
+        "--plot",
+        action="store_true",
+        help="Generate and save the projectile trajectory graph",
+    )
+
     args = parser.parse_args()
 
     if args.convert:
@@ -96,7 +103,9 @@ def main() -> None:
 
     if args.simulate:
         if args.velocity is None or args.angle is None:
-            parser.error("Projectile simulation requires --velocity and --angle")
+            parser.error(
+                "Projectile simulation requires --velocity and --angle"
+            )
 
         result = simulate_projectile(
             initial_velocity_m_s=args.velocity,
@@ -113,24 +122,32 @@ def main() -> None:
         print(f"Maximum height: {result['maximum_height_m']:.3f} m")
         print(f"Horizontal range: {result['horizontal_range_m']:.3f} m")
         print(f"Trajectory points: {len(result['time_s'])}")
+
+        if args.plot:
+            graph_path = plot_projectile_trajectory(result)
+            print(f"Trajectory graph saved: {graph_path}")
+
         return
 
     if args.calculate:
         if args.calculate == "force":
             if args.mass is None or args.acceleration is None:
                 parser.error("Force requires --mass and --acceleration")
+
             result = calculate_net_force(args.mass, args.acceleration)
             print(f"Net force: {result} N")
 
         elif args.calculate == "weight":
             if args.mass is None:
                 parser.error("Weight requires --mass")
+
             result = calculate_weight(args.mass, args.gravity)
             print(f"Weight: {result} N")
 
         elif args.calculate == "kinetic-energy":
             if args.mass is None or args.velocity is None:
                 parser.error("Kinetic energy requires --mass and --velocity")
+
             result = calculate_kinetic_energy(args.mass, args.velocity)
             print(f"Kinetic energy: {result} J")
 
@@ -139,6 +156,7 @@ def main() -> None:
                 parser.error(
                     "Spring force requires --spring-constant and --displacement"
                 )
+
             result = calculate_spring_force(
                 args.spring_constant,
                 args.displacement,
@@ -148,7 +166,9 @@ def main() -> None:
         return
 
     if not args.question:
-        parser.error("Provide a question or a calculation, validation, or simulation option")
+        parser.error(
+            "Provide a question or a calculation, validation, or simulation option"
+        )
 
     question = " ".join(args.question)
 

@@ -1,3 +1,4 @@
+
 import pytest
 
 from inventio.__main__ import main
@@ -51,6 +52,70 @@ def test_missing_calculation_arguments(monkeypatch):
     monkeypatch.setattr(
         "sys.argv",
         ["inventio", "--calculate", "force", "--mass", "10"],
+    )
+
+    with pytest.raises(SystemExit) as error:
+        main()
+
+    assert error.value.code == 2
+
+
+def test_projectile_simulation_cli(monkeypatch, capsys):
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "inventio",
+            "--simulate", "projectile",
+            "--velocity", "20",
+            "--angle", "45",
+        ],
+    )
+
+    main()
+
+    output = capsys.readouterr().out
+
+    assert "Flight time: 2.884 s" in output
+    assert "Maximum height: 10.197 m" in output
+    assert "Horizontal range: 40.789 m" in output
+
+
+def test_projectile_simulation_with_plot(
+    monkeypatch, capsys, tmp_path
+):
+    from inventio import __main__ as cli
+
+    output_file = tmp_path / "trajectory.png"
+
+    def fake_plot(result):
+        output_file.write_bytes(b"test image")
+        return output_file
+
+    monkeypatch.setattr(cli, "plot_projectile_trajectory", fake_plot)
+
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "inventio",
+            "--simulate", "projectile",
+            "--velocity", "20",
+            "--angle", "45",
+            "--plot",
+        ],
+    )
+
+    main()
+
+    output = capsys.readouterr().out
+
+    assert "Trajectory graph saved:" in output
+    assert output_file.exists()
+
+
+def test_projectile_simulation_requires_arguments(monkeypatch):
+    monkeypatch.setattr(
+        "sys.argv",
+        ["inventio", "--simulate", "projectile"],
     )
 
     with pytest.raises(SystemExit) as error:

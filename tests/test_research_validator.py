@@ -87,3 +87,20 @@ def test_circular_dependencies():
     errors = validate_research_plan(plan)
 
     assert any("Circular" in error for error in errors)
+def test_duplicate_task_ids():
+    plan = create_plan([
+        ResearchTask(
+            task_id="task-1",
+            title="First task",
+            description="Define the initial variables.",
+        ),
+        ResearchTask(
+            task_id="task-1",
+            title="Second task",
+            description="Derive the required equations.",
+        ),
+    ])
+
+    errors = validate_research_plan(plan)
+
+    assert any("Duplicate task IDs" in error for error in errors)
